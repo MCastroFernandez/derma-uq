@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uqderma"
+version = "0.1.0"
+description = "Uncertainty quantification for dermoscopic image classification, compared against a clinical expert panel"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "María Castro Fernández"}]
+requires-python = ">=3.8"
+dependencies = [
+    "torch>=2.0",
+    "torchvision>=0.15",
+    "numpy",
+    "pandas",
+    "scipy",
+    "scikit-learn",
+    "matplotlib",
+    "tqdm",
+    "pillow",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+# Extra packages for the paper figures (paper/ folder)
+paper = ["seaborn"]
+
+[tool.setuptools.packages.find]
+include = ["uqderma*"]

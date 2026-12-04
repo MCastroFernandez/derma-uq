@@ -1,0 +1,13 @@
+# Install PyTorch for your CUDA version first: https://pytorch.org/get-started/locally/
+torch>=2.0
+torchvision>=0.15
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+tqdm
+pillow
+pyyaml
+# for the paper figures (paper/)
+seaborn

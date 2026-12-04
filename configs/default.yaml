@@ -1,0 +1,86 @@
+# Settings for the whole UQ pipeline.
+# Copy this file (e.g. configs/local.yaml) and edit the paths for your machine.
+
+paths:
+  # Fine-tuned models. Inside each task folder, one sub-folder (or .pth file) per
+  # architecture, plus "<arch>...ensemble..." folders holding the ensemble members.
+  models_dir: 'path/to/models'
+  binary_models_subdir: final_models_B-M
+  multiclass_models_subdir: final_models_multiclass
+  base_weights_filename: best_model.pth   # checkpoint name inside each model folder
+
+  # Datasets with train/ val/ test/ sub-folders, one folder per class
+  data_binary: 'path/to/data_binary'
+  data_multiclass: 'path/to/data_multiclass'
+
+  # All outputs go under here. Sub-folders (sampled_weights, predictions,
+  # pipeline_configs, final_expert_results, Summarized_Tables, pipeline_logs)
+  # are derived automatically; set them explicitly here to override.
+  results_dir: 'path/to/results'
+  # CSV with the experts' labels/confidences; defaults to <results_dir>/clinical_expert_data.csv
+  # expert_data_file: 'path/to/clinical_expert_data.csv'
+  # Paper figures and tables go to <results_dir>/paper_data unless set here
+  # paper_dir: 'path/to/paper_data'
+
+experiment:
+  tasks: [binary, multiclass]
+  architectures: [densenet201, resnet50, efficientnetb4, inceptionv3]
+  # Any of: SingleModel, MCD, TTA, Ensemble, SWAG, SGLD
+  methods: [SingleModel, MCD, TTA, Ensemble, SWAG]
+  debug: false          # true = tiny sample counts for a quick end-to-end check
+
+  image_size: 400
+  batch_size_sampling: 16
+  batch_size_inference: 16
+  device: cuda
+
+  # Classification head (must match how the models were trained)
+  n_layers: 2
+  dropout_rate: 0.25
+  random_seed: 42
+  verbose: true
+
+  labels:
+    binary: {B: 0, M: 1}
+    multiclass: {N: 0, M: 1, BCC: 2, SK: 3}
+
+  samples:
+    mcd: 30
+    tta: 10
+    swag: 30
+    swag_epochs: 10               # epochs of SGD over which SWAG collects the weight statistics
+    swag_lr: 0.0001               # constant SGD learning rate during SWAG
+    swag_snapshots_per_epoch: 2   # weight snapshots per epoch (epochs x this = snapshots)
+    swag_bn_batches: 50           # training batches used to recompute BatchNorm for each sample
+    # Choose swag_epochs and swag_lr with scripts/tune_swag.py (validation set), then set them here.
+    sgld: 30
+    sgld_burnin: 20
+    sgld_interval: 50
+  lr_sampling: 0.001
+
+# Figures and tables for the paper (scripts in paper/)
+paper:
+  # Expert panel aggregation: conf_weighted (CWP), majority, penalized, mean_prob
+  panel_method: conf_weighted
+  # How "uncertain" cases are defined for the UCM:
+  #   coverage = the least confident (1 - coverage) share of each entity's cases
+  #   uacc     = the confidence threshold that maximises uncertainty accuracy
+  difficulty_method: coverage
+  coverage: 0.70
+  target_model: RN-50    # backbone shown in Figures 2-4: EN-B4, RN-50, DN-201, IV3
+  fig3_size: [18, 8.5]   # Figure 3 baseline: width, height in inches
+  fig3_font_scale: 1.0   # extra text scaling in the Figure 3 baseline
+
+  # Final Figure 3 (lesions with thumbnails). Drawn only when fig3_highlight is set.
+  # Numbers are those on the x-axis of Figure3_baseline_<model>.png (see the index map CSV).
+  # Columns: both correct, AI only, panel only, none correct.
+  # fig3_highlight:
+  #   NEV: [13, 62, 75, 118]
+  #   SK:  [24, 41, 29, 100]
+  #   BCC: [7, 11, 73, 154]
+  #   MEL: [1, 147, 104, 25]
+  fig3_images_dir: null          # test images, one folder per class (NEV or N, SK, BCC, MEL or M)
+  fig3_icons_dir: paper/icons    # panel / AI / none icons (PNG)
+  fig3_final_width: 12           # inches; the height follows. Smaller = larger text on the page
+  fig3_icon_scale: 1.0           # icon size (1.0 = 0.27 in tall)
+  fig3_thumb_px: 300             # thumbnail size (square, centre-cropped)

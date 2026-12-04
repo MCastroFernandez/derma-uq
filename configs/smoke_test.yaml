@@ -1,0 +1,39 @@
+paths:
+  models_dir: 'D:\1_results\UQ_final_models'
+  binary_models_subdir: final_models_B-M
+  multiclass_models_subdir: final_models_multiclass
+  base_weights_filename: best_model.pth
+  data_binary: 'D:\0_DATASETS\data_uncertainty_ISIC2020\derma_dataset_512\data_original_binary_512'
+  data_multiclass: 'D:\0_DATASETS\data_uncertainty_ISIC2020\derma_dataset_512\data_original_512'
+  results_dir: 'D:\1_results\UQ_Pipeline_Outputs_v2_smoke_test'         
+  expert_data_file: 'D:\1_results\UQ_Pipeline_Outputs\paper_data_check\experts_with_panel.csv'
+
+experiment:
+  tasks: [binary, multiclass]
+  architectures: [densenet201]
+  debug: true
+  methods: [SingleModel, MCD, TTA, Ensemble, SWAG, SGLD]
+
+  image_size: 400
+  batch_size_sampling: 16
+  batch_size_inference: 16
+  device: cuda
+
+  # Classification head (must match how the models were trained)
+  n_layers: 2
+  dropout_rate: 0.25
+  random_seed: 42
+  verbose: true
+
+  labels:
+    binary: {B: 0, M: 1}
+    multiclass: {N: 0, M: 1, BCC: 2, SK: 3}
+
+  samples:
+    mcd: 30
+    tta: 10
+    swag: 30
+    sgld: 30
+    sgld_burnin: 20
+    sgld_interval: 50
+  lr_sampling: 0.001

@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Data, weights and outputs (keep these out of the repo)
+*.pth
+*.pt
+*.ckpt
+data/
+results/
+predictions/
+sampled_weights/
+pipeline_configs/
+pipeline_logs/
+final_expert_results/
+Summarized_Tables/
+paper_data/
+
+# Expert annotations are not public
+clinical_expert_data*.csv
+
+# Machine-specific settings
+configs/local*.yaml
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
